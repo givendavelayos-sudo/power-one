@@ -55,6 +55,7 @@
       url: 'https://deck-library-6ge.pages.dev/',
       // Power Drive's "Open in Power Decks": {name} becomes the file name, and Decks finds the deck by title.
       openFile: 'https://deck-library-6ge.pages.dev/?open={name}',
+      opensOnWeb: true, // clicking a deck in Power Drive opens the Decks website on it (it has its own "Open in app")
       where: 'Web (password)'
     }
   ];
