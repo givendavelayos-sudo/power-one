@@ -4,7 +4,7 @@
  * This one file is the single list of apps in the suite. The launcher page uses it,
  * and any app can show the "9-dot" switcher button by adding one line to its HTML:
  *
- *   <script src="https://YOUR-LAUNCHER-ADDRESS/switcher.js" defer></script>
+ *   <script src="https://power-one.pages.dev/switcher.js" defer></script>
  *
  * To add or change an app, edit POWER_ONE_APPS below. Nothing else needs to change.
  */
