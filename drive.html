@@ -176,9 +176,18 @@
         return res.nextPageToken ? loadFolder(app, folderId, res.nextPageToken).then(function (more) { return out.concat(more); }) : out;
       });
     }
+    // An app that saves with Google's "drive.file" permission makes its own folder and tags it
+    // appProperties powerOne=<app id>. When such a folder exists, show it instead of the fixed one.
+    function findAppFolders() {
+      var q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false and (" +
+        Object.keys(FOLDERS).map(function (k) { return "appProperties has { key='powerOne' and value='" + k + "' }"; }).join(' or ') + ')');
+      return api('https://www.googleapis.com/drive/v3/files?pageSize=50&orderBy=createdTime&q=' + q + '&fields=files(id,appProperties)')
+        .then(function (res) { (res.files || []).forEach(function (f) { var k = f.appProperties && f.appProperties.powerOne; if (FOLDERS[k]) FOLDERS[k] = f.id; }); })
+        .catch(function () {});
+    }
     function loadAll() {
       files = null; draw();
-      Promise.all(Object.keys(FOLDERS).map(function (k) { return loadFolder(k, FOLDERS[k]); }))
+      findAppFolders().then(function () { return Promise.all(Object.keys(FOLDERS).map(function (k) { return loadFolder(k, FOLDERS[k]); })); })
         .then(function (parts) { files = [].concat.apply([], parts); draw(); })
         .catch(function () { draw(); });
     }
