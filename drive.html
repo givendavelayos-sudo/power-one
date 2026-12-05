@@ -53,6 +53,28 @@
     .folder:hover { background:var(--hover); }
     .folder b { display:block; font-weight:600; }
     .folder small { color:var(--muted); }
+    button.row { width:100%; background:none; border-left:0; border-right:0; border-top:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+    button.row:hover, button.row:focus-visible { background:var(--hover); outline:none; }
+
+    /* File preview (like opening a file in OneDrive: view it online, then "Open in app") */
+    #viewer { position:fixed; inset:0; z-index:2147483600; background:#f1f3f4; display:flex; flex-direction:column; }
+    #viewer[hidden] { display:none; }
+    .vbar { display:flex; align-items:center; gap:10px; padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); }
+    .vbar .back { width:40px; height:40px; border-radius:50%; border:0; background:none; cursor:pointer; display:grid; place-items:center; flex:none; }
+    .vbar .back:hover { background:var(--hover); }
+    .vbar .title { min-width:0; flex:1; display:flex; align-items:center; gap:10px; }
+    .vbar .title b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; font-size:16px; }
+    .vbar .btn { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
+    .vbar .btn .p1-icon { width:20px; height:20px; }
+    .vframe { flex:1; position:relative; }
+    .vframe iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+    .vframe .msg { position:absolute; inset:0; display:grid; place-content:center; }
+    @media (max-width:760px) {
+      .vbar { flex-wrap:wrap; }
+      .vbar .title { flex-basis:calc(100% - 50px); }
+      .vbar .actions { width:100%; display:flex; gap:8px; }
+      .vbar .actions .btn { flex:1; justify-content:center; padding:9px 10px; }
+    }
     @media (max-width:760px) {
       .layout { display:block; min-height:0; }
       header { padding-right:64px; }
@@ -77,6 +99,19 @@
   <div class="layout">
     <nav id="nav"></nav>
     <main id="main"></main>
+  </div>
+
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vname">
+    <div class="vbar">
+      <button class="back" id="vclose" type="button" aria-label="Back to Power Drive">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#5f6368" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <div class="title"><img id="vicon" width="20" height="20" alt=""><b id="vname"></b></div>
+      <div class="actions">
+        <a class="btn primary" id="vapp" href="#" rel="noopener"></a>
+        <a class="btn" id="vdrive" href="#" target="_blank" rel="noopener">Open in Google Drive</a>
+      </div>
+    </div>
+    <div class="vframe" id="vframe"></div>
   </div>
 
   <script src="switcher.js"></script>
@@ -151,15 +186,68 @@
         html += '<div class="row head"><span></span><span>Name</span><span class="app">App</span><span>Modified</span><span class="size">Size</span></div>' +
           list.map(function (f) {
             var a = byId[f.app];
-            return '<a class="row" href="' + esc(f.webViewLink) + '" target="_blank" rel="noopener"><img src="' + esc(f.iconLink) + '" width="20" height="20" alt="">' +
+            return '<button class="row" type="button" data-id="' + esc(f.id) + '"><img src="' + esc(f.iconLink) + '" width="20" height="20" alt="">' +
               '<span class="name" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
               '<span class="app"><span class="chip" style="background:' + a.color + '">' + esc(a.name.replace('Power ', '')) + '</span></span>' +
-              '<span class="muted">' + when(f.modifiedTime) + '</span><span class="muted size">' + size(f.size) + '</span></a>';
+              '<span class="muted">' + when(f.modifiedTime) + '</span><span class="muted size">' + size(f.size) + '</span></button>';
           }).join('');
       }
       main.innerHTML = html;
+      main.querySelectorAll('button.row').forEach(function (b) {
+        b.onclick = function () { openFile(files.filter(function (f) { return f.id === b.dataset.id; })[0]); };
+      });
       main.querySelectorAll('.folder').forEach(function (b) { b.onclick = function () { view = b.dataset.v; draw(); }; });
     }
+
+    // ---- File preview -----------------------------------------------------------------------
+    var viewer = document.getElementById('viewer'), vframe = document.getElementById('vframe'), blobUrl = null;
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    function openFile(f, fromHistory) {
+      if (!f) return;
+      var a = byId[f.app];
+      document.getElementById('vname').textContent = f.name;
+      document.getElementById('vicon').src = f.iconLink;
+      document.getElementById('vdrive').href = f.webViewLink;
+      var vapp = document.getElementById('vapp');
+      var target = a.openFile && (!a.tabletOnly || isAndroid) ? a.openFile.replace('{name}', encodeURIComponent(f.name)) : '';
+      vapp.hidden = !target;
+      if (target) { vapp.href = target; vapp.innerHTML = POWER_ONE.icon(a, 20) + 'Open in ' + esc(a.name); }
+      viewer.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (!fromHistory) history.pushState({ file: f.id }, '', '#file=' + f.id);
+      showPreview(f);
+    }
+    function showPreview(f) {
+      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+      // HTML decks: download and show the deck itself, in a locked-down frame (no access to this page or your sign-in).
+      if (/\.html?$/i.test(f.name) || f.mimeType === 'text/html') {
+        vframe.innerHTML = '<div class="msg">Opening ' + esc(f.name) + '… (' + size(f.size) + ')</div>';
+        fetch('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media', { headers: { Authorization: 'Bearer ' + token } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(function (b) {
+            if (viewer.hidden) return;
+            blobUrl = URL.createObjectURL(new Blob([b], { type: 'text/html' }));
+            vframe.innerHTML = '<iframe sandbox="allow-scripts allow-popups allow-modals allow-forms" allow="fullscreen" title="' + esc(f.name) + '"></iframe>';
+            vframe.firstChild.src = blobUrl;
+          })
+          .catch(function () { vframe.innerHTML = '<div class="msg">Could not open this file here. Try “Open in Google Drive”.</div>'; });
+        return;
+      }
+      // Everything else: Google Drive's own preview.
+      vframe.innerHTML = '<iframe allow="autoplay; fullscreen" title="' + esc(f.name) + '"></iframe>';
+      vframe.firstChild.src = 'https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/preview';
+    }
+    function closeViewer() {
+      viewer.hidden = true; vframe.innerHTML = ''; document.body.style.overflow = '';
+      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    }
+    document.getElementById('vclose').onclick = function () { if (history.state && history.state.file) history.back(); else closeViewer(); };
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !viewer.hidden) document.getElementById('vclose').click(); });
+    addEventListener('popstate', function () {
+      var id = (location.hash.match(/^#file=(.+)$/) || [])[1];
+      var f = id && files && files.filter(function (x) { return x.id === id; })[0];
+      if (f) openFile(f, true); else closeViewer();
+    });
 
     function api(url) {
       return fetch(url, { headers: { Authorization: 'Bearer ' + token } }).then(function (r) {

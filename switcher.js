@@ -7,6 +7,7 @@
  *   <script src="https://power-one.pages.dev/switcher.js" defer></script>
  *
  * To add or change an app, edit POWER_ONE_APPS below. Nothing else needs to change.
+ * openFile (optional): the address Power Drive's "Open in <app>" button goes to; {name} = the file's name.
  */
 (function () {
   var APPS = [
@@ -18,6 +19,7 @@
       color: '#e9954a', color2: '#9c4f1f',
       glyph: 'paw',
       url: 'https://givendavelayos-sudo.github.io/',
+      openFile: 'https://givendavelayos-sudo.github.io/',
       where: 'Phone & web'
     },
     {
@@ -51,6 +53,8 @@
       color: '#3f9a55', color2: '#1d4a28',
       glyph: 'decks',
       url: 'https://deck-library-6ge.pages.dev/',
+      // Power Drive's "Open in Power Decks": {name} becomes the file name, and Decks finds the deck by title.
+      openFile: 'https://deck-library-6ge.pages.dev/?open={name}',
       where: 'Web (password)'
     }
   ];
