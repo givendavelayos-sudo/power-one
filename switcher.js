@@ -86,18 +86,21 @@
 
   function mount() {
     var css = '' +
-      '.p1-btn{position:fixed;top:12px;right:12px;z-index:2147483000;width:42px;height:42px;border-radius:50%;border:0;' +
-      'background:rgba(20,24,22,.82);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}' +
+      '.p1-btn{position:fixed;top:12px;right:12px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:0;' +
+      'background:rgba(255,255,255,.92);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 6px rgba(32,33,36,.18)}' +
+      '.p1-btn:hover{background:#f1f3f4}' +
       '.p1-btn:focus-visible{outline:2px solid #e9954a;outline-offset:2px}' +
-      '.p1-panel{position:fixed;top:62px;right:12px;z-index:2147483000;width:280px;padding:14px;border-radius:18px;background:#171c1a;color:#f3efe7;' +
-      'font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45);display:none}' +
+      '.p1-panel{position:fixed;top:64px;right:12px;z-index:2147483000;width:316px;padding:16px;border-radius:24px;background:#fff;color:#202124;' +
+      'font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 24px rgba(32,33,36,.22);display:none}' +
       '.p1-panel.open{display:block}' +
-      '.p1-panel h2{margin:2px 4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em;color:#b9b2a6;text-transform:uppercase}' +
-      '.p1-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
-      '.p1-app{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;color:inherit;text-decoration:none;text-align:center;font-size:12px}' +
-      '.p1-app:hover,.p1-app:focus-visible{background:#232a27;outline:none}' +
-      '.p1-app.off{opacity:.45;pointer-events:none}' +
-      '.p1-home{display:block;margin-top:10px;padding:9px;border-radius:10px;text-align:center;color:#f0b47c;text-decoration:none;background:#1f2522}';
+      '.p1-panel h2{margin:4px 6px 12px;font-size:15px;font-weight:600;color:#202124}' +
+      '.p1-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}' +
+      '.p1-app{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border-radius:16px;color:#3c4043;text-decoration:none;text-align:center;font-size:13px}' +
+      '.p1-app:hover,.p1-app:focus-visible{background:#f1f3f4;outline:none}' +
+      '.p1-app.off{cursor:default}.p1-app.off:hover{background:none}' +
+      '.p1-app small{font-size:10px;color:#80868b;margin-top:-4px}' +
+      '.p1-home{display:block;margin-top:12px;padding:10px;border-radius:99px;text-align:center;color:#b0571a;font-weight:600;text-decoration:none;border:1px solid #dadce0}' +
+      '.p1-home:hover{background:#fdf4ec}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     var btn = document.createElement('button');
@@ -105,7 +108,7 @@
     btn.setAttribute('aria-label', 'Power One apps'); btn.setAttribute('aria-expanded', 'false');
     var dots = '';
     for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) dots += '<circle cx="' + (5 + c * 7) + '" cy="' + (5 + r * 7) + '" r="2.2"/>';
-    btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#f3efe7">' + dots + '</svg>';
+    btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#5f6368">' + dots + '</svg>';
 
     var home = (document.currentScript && document.currentScript.src) ? new URL('./', document.currentScript.src).href : null;
     var panel = document.createElement('div');
@@ -113,8 +116,11 @@
     var isAndroid = /Android/i.test(navigator.userAgent);
     panel.innerHTML = '<h2>Power One</h2><div class="p1-grid">' + APPS.map(function (a) {
       var ok = a.url && (!a.tabletOnly || isAndroid);
-      return '<a class="p1-app' + (ok ? '' : ' off') + '" href="' + (ok ? a.url : '#') + '">' + icon(a, 44) + '<span>' + a.name.replace('Power ', '') + '</span></a>';
-    }).join('') + '</div>' + (home ? '<a class="p1-home" href="' + home + '">All apps</a>' : '');
+      var note = ok ? '' : '<small>' + (a.url ? 'On tablet' : 'Coming soon') + '</small>';
+      return ok
+        ? '<a class="p1-app" href="' + a.url + '">' + icon(a, 48) + '<span>' + a.name.replace('Power ', '') + '</span></a>'
+        : '<div class="p1-app off">' + icon(a, 48) + '<span>' + a.name.replace('Power ', '') + '</span>' + note + '</div>';
+    }).join('') + '</div>' + (home ? '<a class="p1-home" href="' + home + '">Open Power One</a>' : '');
 
     function setOpen(o) { panel.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!panel.classList.contains('open')); });
