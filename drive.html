@@ -66,6 +66,8 @@
     .vbar .title b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; font-size:16px; }
     .vbar .btn { white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
     .vbar .btn .p1-icon { width:20px; height:20px; }
+    #vicon { display:flex; }
+    .row .p1-icon { border-radius:6px; }
     .vframe { flex:1; position:relative; }
     .vframe iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
     .vframe .msg { position:absolute; inset:0; display:grid; place-content:center; }
@@ -105,7 +107,7 @@
     <div class="vbar">
       <button class="back" id="vclose" type="button" aria-label="Back to Power Drive">
         <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#5f6368" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-      <div class="title"><img id="vicon" width="20" height="20" alt=""><b id="vname"></b></div>
+      <div class="title"><span id="vicon" aria-hidden="true"></span><b id="vname"></b></div>
       <div class="actions">
         <a class="btn primary" id="vapp" href="#" rel="noopener"></a>
         <a class="btn" id="vdrive" href="#" target="_blank" rel="noopener">Open in Google Drive</a>
@@ -186,7 +188,8 @@
         html += '<div class="row head"><span></span><span>Name</span><span class="app">App</span><span>Modified</span><span class="size">Size</span></div>' +
           list.map(function (f) {
             var a = byId[f.app];
-            return '<button class="row" type="button" data-id="' + esc(f.id) + '"><img src="' + esc(f.iconLink) + '" width="20" height="20" alt="">' +
+            return '<button class="row" type="button" data-id="' + esc(f.id) + '">' + POWER_ONE.icon(a, 24) + // the app's own icon, like OneDrive shows PowerPoint's on a .pptx
+              
               '<span class="name" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
               '<span class="app"><span class="chip" style="background:' + a.color + '">' + esc(a.name.replace('Power ', '')) + '</span></span>' +
               '<span class="muted">' + when(f.modifiedTime) + '</span><span class="muted size">' + size(f.size) + '</span></button>';
@@ -206,7 +209,7 @@
       if (!f) return;
       var a = byId[f.app];
       document.getElementById('vname').textContent = f.name;
-      document.getElementById('vicon').src = f.iconLink;
+      document.getElementById('vicon').innerHTML = POWER_ONE.icon(a, 22);
       document.getElementById('vdrive').href = f.webViewLink;
       var vapp = document.getElementById('vapp');
       var target = a.openFile && (!a.tabletOnly || isAndroid) ? a.openFile.replace('{name}', encodeURIComponent(f.name)) : '';
