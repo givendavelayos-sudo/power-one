@@ -8,7 +8,8 @@
   </defs>
   <rect width="512" height="512" rx="123" fill="url(#g)"/>
   <path d="M214 170l66-38h30v248h-62V208l-34 20z" fill="#fff8ef"/>
-  <circle cx="186" cy="420" r="17" fill="#fff8ef"/>
-  <circle cx="256" cy="420" r="17" fill="#4a5768"/>
-  <circle cx="326" cy="420" r="17" fill="#3aa9a0"/>
+  <circle cx="151" cy="420" r="17" fill="#fff8ef"/>
+  <circle cx="221" cy="420" r="17" fill="#4a5768"/>
+  <circle cx="291" cy="420" r="17" fill="#3aa9a0"/>
+  <circle cx="361" cy="420" r="17" fill="#3f9a55"/>
 </svg>

@@ -42,6 +42,16 @@
       url: 'intent://#Intent;package=app.slidestudy;end',
       where: 'Tablet app (offline)',
       tabletOnly: true
+    },
+    {
+      id: 'decks',
+      name: 'Power Decks',
+      was: 'Deck Library',
+      blurb: 'Your library of slide decks',
+      color: '#3f9a55', color2: '#1d4a28',
+      glyph: 'decks',
+      url: 'https://deck-library-6ge.pages.dev/',
+      where: 'Web (password)'
     }
   ];
 
@@ -53,7 +63,11 @@
             '<path d="M32 70q18 11 36 0" fill="none" stroke="#c4cfdb" stroke-width="4" stroke-linecap="round"/>',
     slides: '<rect x="24" y="28" width="52" height="34" rx="5" fill="none" stroke="#f1fbfa" stroke-width="6"/>' +
             '<path d="M50 62v10M38 76h24" stroke="#f1fbfa" stroke-width="6" stroke-linecap="round"/>' +
-            '<path d="M36 52l10-10 7 6 11-12" fill="none" stroke="#bff0eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M36 52l10-10 7 6 11-12" fill="none" stroke="#bff0eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    decks: '<rect x="30" y="22" width="40" height="28" rx="4" fill="#9fd8ac" opacity=".55"/>' +
+           '<rect x="26" y="32" width="48" height="32" rx="5" fill="#cdeed4" opacity=".8"/>' +
+           '<rect x="22" y="44" width="56" height="34" rx="6" fill="#f2fbf4"/>' +
+           '<path d="M32 56h24M32 66h16" stroke="#3f9a55" stroke-width="5" stroke-linecap="round"/>'
   };
 
   // Same rounded-square shape for every app: this is what makes them look like one family.
