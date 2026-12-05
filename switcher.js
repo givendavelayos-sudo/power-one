@@ -100,7 +100,8 @@
       '.p1-app.off{cursor:default}.p1-app.off:hover{background:none}' +
       '.p1-app small{font-size:10px;color:#80868b;margin-top:-4px}' +
       '.p1-home{display:block;margin-top:12px;padding:10px;border-radius:99px;text-align:center;color:#b0571a;font-weight:600;text-decoration:none;border:1px solid #dadce0}' +
-      '.p1-home:hover{background:#fdf4ec}';
+      '.p1-home:hover{background:#fdf4ec}' +
+      '.p1-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     var btn = document.createElement('button');
@@ -120,7 +121,7 @@
       return ok
         ? '<a class="p1-app" href="' + a.url + '">' + icon(a, 48) + '<span>' + a.name.replace('Power ', '') + '</span></a>'
         : '<div class="p1-app off">' + icon(a, 48) + '<span>' + a.name.replace('Power ', '') + '</span>' + note + '</div>';
-    }).join('') + '</div>' + (home ? '<a class="p1-home" href="' + home + '">Open Power One</a>' : '');
+    }).join('') + '</div>' + (home ? '<div class="p1-links"><a class="p1-home" href="' + home + 'drive.html">Power Drive</a><a class="p1-home" href="' + home + '">Power One</a></div>' : '');
 
     function setOpen(o) { panel.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!panel.classList.contains('open')); });
