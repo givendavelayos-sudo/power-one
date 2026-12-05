@@ -223,10 +223,11 @@
       if (/\.html?$/i.test(f.name) || f.mimeType === 'text/html') {
         vframe.innerHTML = '<div class="msg">Opening ' + esc(f.name) + '… (' + size(f.size) + ')</div>';
         fetch('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media', { headers: { Authorization: 'Bearer ' + token } })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-          .then(function (b) {
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (html) {
             if (viewer.hidden) return;
-            blobUrl = URL.createObjectURL(new Blob([b], { type: 'text/html' }));
+            if (f.app === 'decks') html = withDeckControls(html, f.id);
+            blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
             vframe.innerHTML = '<iframe sandbox="allow-scripts allow-popups allow-modals allow-forms" allow="fullscreen" title="' + esc(f.name) + '"></iframe>';
             vframe.firstChild.src = blobUrl;
           })
@@ -237,6 +238,21 @@
       vframe.innerHTML = '<iframe allow="autoplay; fullscreen" title="' + esc(f.name) + '"></iframe>';
       vframe.firstChild.src = 'https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/preview';
     }
+    // Decks: add Power Decks' own slide-show controls (bottom bar, pen, laser, Library button), loaded from
+    // the Decks site, in the same order its viewer uses, so a deck feels the same here as in the app.
+    var DECKS_SITE = 'https://deck-library-6ge.pages.dev/';
+    function withDeckControls(html, id) {
+      var tags = '<link rel="stylesheet" href="' + DECKS_SITE + 'controls-soil.css"><link rel="stylesheet" href="' + DECKS_SITE + 'controls.css">' +
+        '<script src="' + DECKS_SITE + 'controls-soil.js"><\/script>' +
+        '<script id="dl-controls" data-deck="drive-' + esc(id) + '" src="' + DECKS_SITE + 'controls.js"><\/script>';
+      var at = html.toLowerCase().lastIndexOf('</body>');
+      return at < 0 ? html + tags : html.slice(0, at) + tags + html.slice(at);
+    }
+    // The deck's Library button asks the page around it to close the deck.
+    addEventListener('message', function (e) {
+      var fr = vframe.querySelector('iframe');
+      if (fr && e.source === fr.contentWindow && e.data && e.data.deckLibrary === 'leave') document.getElementById('vclose').click();
+    });
     function closeViewer() {
       viewer.hidden = true; vframe.innerHTML = ''; document.body.style.overflow = '';
       if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
